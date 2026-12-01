@@ -59,6 +59,7 @@ const LOCAL = [
   ['小程序审核合规（iOS 虚拟支付/协议入口/隐私授权/境内模型）', 'tools/scripts/check-review-compliance.mjs'],
   ['数据可携带与痛苦提示（导出白名单/两端入口/第二档窄条）', 'tools/scripts/check-data-export.mjs'],
   ['埋点 SDK 运行时（报文契约/鉴权头/批量/失败回队）', 'tools/scripts/test-track-sdk.mjs'],
+  ['爬虫防线契约（伪装爬虫 444→abuse log→fail2ban→白名单防误封，E.114）', 'tools/scripts/check-crawler-defenses.mjs'],
 ];
 
 /** 需要网络或密钥 */
