@@ -15,7 +15,7 @@
 #   排查时极易误判为网络故障。
 #   教训：**限流是保护措施的结果，不是攻击的证据**，两者的处置强度必须不同。
 #
-# 为什么 bantime 从 24h 收到 6h/1h：
+# 蜜罐类确定恶意信号首封 24h（2026-11-05 业务方要求，零误杀）；nginx 混合 jail 保持增量机制：
 #   24h 长封对真爬虫有意义，但对"被误判的真人"是不可接受的代价；
 #   而 `bantime.increment` 会让反复触发的 IP 指数加长，真恶意者依然会被越封越久。
 
@@ -35,6 +35,9 @@ bantime.maxtime = 1w
 [qtvq-nginx]
 enabled  = true
 filter   = qtvq-nginx
+# 封禁改为写 nginx 名单并 reload，而不是 iptables DROP：
+# DROP 表现为"连接超时"（与网络故障无法区分），429 带可识别文本。
+action   = qtvq-nginx429
 # 两个日志都读：abuse 日志记"被我们主动拒绝的"，access 日志记 429/444 状态码
 logpath  = /var/log/nginx/qtvq-abuse.log
            /var/log/nginx/access.log
@@ -48,9 +51,10 @@ bantime  = 1h
 enabled  = true
 # 只匹配真攻击信号，**不含 429**（见文件头说明）
 filter   = qtvq-honeypot
+action   = qtvq-nginx429
 logpath  = /var/log/nginx/qtvq-abuse.log
 port     = http,https
 findtime = 1h
 # 蜜罐路径（/.git、/.env、/wp-admin、/actuator…）正常用户绝不可能访问 → 5 次即封
 maxretry = 5
-bantime  = 6h
+bantime  = 24h
